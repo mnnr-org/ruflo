@@ -3,15 +3,15 @@ import dotenv from "dotenv";
 import { resolve } from "path";
 import fs from "fs";
 
-// Load the .env file
+// Load the .env file when present. A missing file must not prevent server tests
+// from starting; individual tests supply the variables they need.
 const envPath = resolve(__dirname, "../../.env");
-dotenv.config({ path: envPath });
-
-// Read the .env file content
-const envContent = fs.readFileSync(envPath, "utf-8");
+if (fs.existsSync(envPath)) {
+	dotenv.config({ path: envPath });
+}
 
 // Parse the .env content
-const envVars = dotenv.parse(envContent);
+const envVars = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath, "utf-8")) : {};
 
 // Separate public and private variables
 const publicEnv = {};
